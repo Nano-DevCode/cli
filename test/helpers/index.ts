@@ -98,8 +98,9 @@ export async function waitForServer(port: number, timeoutMs = 60000): Promise<vo
         return;
       }
     } catch (error: unknown) {
-      const cause = (error as { cause?: { code?: string } })?.cause;
-      if (cause?.code !== 'ECONNREFUSED') {
+      const err = error as { code?: string; cause?: { code?: string } };
+      const code = err?.code ?? err?.cause?.code;
+      if (code !== 'ECONNREFUSED') {
         throw error;
       }
     }
