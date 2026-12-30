@@ -52,6 +52,7 @@ describe('structured watch events', () => {
     const emitted: StructuredOutput[] = [];
     let finishRun: (() => void) | undefined;
     let runs = 0;
+    const initialExitCode = process.exitCode;
     const result: StructuredOutput = {
       status: 'success',
       message: 'Validated.',
@@ -92,10 +93,11 @@ describe('structured watch events', () => {
       ...result,
       data: { valid: true, event: 'command.completed' },
     });
-    expect(process.exitCode).to.equal(undefined);
+    expect(process.exitCode).to.equal(initialExitCode);
   });
 
   it('emits rerun errors without invoking catch or changing the exit code', async () => {
+    const initialExitCode = process.exitCode;
     let onChange: (() => Promise<void>) | undefined;
     sinon.stub(chokidar, 'watch').returns({
       on: (_event: string, callback: () => Promise<void>) => {
@@ -128,6 +130,6 @@ describe('structured watch events', () => {
 
     expect(emitStructuredError.calledOnceWithExactly(error)).to.equal(true);
     expect(catchError.called).to.equal(false);
-    expect(process.exitCode).to.equal(undefined);
+    expect(process.exitCode).to.equal(initialExitCode);
   });
 });
