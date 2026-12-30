@@ -83,7 +83,8 @@ export class GeneratorService extends BaseService {
       const absolute = path.isAbsolute(filePath)
         ? filePath
         : path.resolve(filePath);
-      return pathToFileURL(absolute).href;
+      // Decode percent-encoded characters (e.g. spaces as %20) so fs resolvers can open local $refs
+      return decodeURI(pathToFileURL(absolute).href);
     }
     return spec.getFileURL();
   }
