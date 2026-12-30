@@ -179,6 +179,8 @@
     "bump:github-action": "node github-action/lib/bump-action-version.js",
     "bump:version": "changeset version && node github-action/lib/bump-action-version.js --refresh-lock",
     "dev": "tsc --watch",
+    "dev:bun": "bun ./bin/dev",
+    "cli:bun": "bun ./bin/run_bin",
     "docker:build": "docker build -t asyncapi/cli:latest .",
     "generate:readme:create": "node -e \"const fs = require('fs'); fs.writeFileSync('scripts/README.md', '# Usage\\n\\n<!-- usage -->\\n\\n# Commands\\n\\n<!-- commands -->\\n');\"",
     "generate:readme:commands": "npm run build && cd scripts && cross-env DEBUG=* oclif readme",
