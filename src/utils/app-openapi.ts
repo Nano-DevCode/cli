@@ -29,7 +29,7 @@ export async function getAppOpenAPI(): Promise<any> {
       http: {
         // json-schema-ref-parser's safeUrlResolver dynamically imports `undici`, which is unavailable in Bun
         safeUrlResolver: !('Bun' in globalThis),
-      },
+      } as Record<string, unknown>,
     },
   });
   parsedOpenAPI = loadedOpenAPI;
