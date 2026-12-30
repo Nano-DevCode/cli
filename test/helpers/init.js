@@ -18,3 +18,10 @@ global.oclif = global.oclif || {};
 global.oclif.columns = 80;
 
 require('events').EventEmitter.defaultMaxListeners = 30;
+
+// In Bun, console.error/warn bypass process.stderr.write, which breaks stdout-stderr capture in @oclif/test.
+if (typeof Bun !== 'undefined') {
+  const util = require('util');
+  console.error = (...args) => process.stderr.write(`${util.format(...args)}\n`);
+  console.warn = (...args) => process.stderr.write(`${util.format(...args)}\n`);
+}
