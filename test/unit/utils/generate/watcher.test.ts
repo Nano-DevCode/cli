@@ -33,8 +33,9 @@ describe('isLocalTemplate()', () => {
   it('returns true when the path is a symbolic link', async () => {
     const target = path.join(tmp, 'target');
     const link = path.join(tmp, 'link');
+    const linkType = process.platform === 'win32' ? 'junction' : 'dir';
     fs.mkdirSync(target);
-    fs.symlinkSync(target, link);
+    fs.symlinkSync(target, link, linkType);
     expect(await isLocalTemplate(link)).to.equal(true);
   });
 
@@ -118,7 +119,8 @@ describe('runWatchMode()', () => {
     const realDir = fs.mkdtempSync(path.join(os.tmpdir(), 'asyncapi-real-tpl-'));
     const installedPath = path.join(defaultTemplatesDir, 'watcher-test-template');
     try {
-      fs.symlinkSync(realDir, installedPath);
+      const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+      fs.symlinkSync(realDir, installedPath, linkType);
 
       const warns: string[] = [];
       const thisArg = {
