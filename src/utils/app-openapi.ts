@@ -18,13 +18,21 @@ export async function getAppOpenAPI(): Promise<any> {
     path.join(__dirname, '../../openapi.yaml'),
     'utf-8',
   );
-  parsedOpenAPI = YAML.load(openaAPI) as object;
+  const loadedOpenAPI = YAML.load(openaAPI) as any;
   // due to the fact that `@asyncapi/specs: 3.0.0` have moved to a new way of bundling schemas, it makes no sense to resolve the references for AsyncAPI specs
-  (parsedOpenAPI as any).components.schemas.AsyncAPIDocument.oneOf = {
+  loadedOpenAPI.components.schemas.AsyncAPIDocument.oneOf = {
     type: ['string', 'object'],
   };
   const refParser = new $RefParser();
-  await refParser.dereference(parsedOpenAPI);
+  await refParser.dereference(loadedOpenAPI, {
+    resolve: {
+      http: {
+        // json-schema-ref-parser's safeUrlResolver dynamically imports `undici`, which is unavailable in Bun
+        safeUrlResolver: !('Bun' in globalThis),
+      },
+    },
+  });
+  parsedOpenAPI = loadedOpenAPI;
 
   return parsedOpenAPI;
 }
